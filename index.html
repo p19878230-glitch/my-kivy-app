@@ -49,7 +49,7 @@ input{padding:12px;border-radius:8px;border:1px solid #546e7a;background:#101620
     <button class="btn-car" onclick="toggleCar()">АВТО</button>
   </div>
   <div class="row">
-    <button class="btn-tab" onclick="openTablet()">ПЛАНШЕТ</button>
+    <button class="btn-tab" onclick="openTablet()">ПЛАНШЕТ</button><button style="background:#d50000" onclick="openAdmin()">АДМИН</button>
   </div>
 </div>
 <div id="modal" class="modal hide">
@@ -261,3 +261,132 @@ requestAnimationFrame(loop);
 </script>
 </body>
 </html>
+<script>
+let adminAuth = false;
+let godMode = false;
+if (!st.customPromos) st.customPromos = {};
+
+function openAdmin() {
+  const mb = document.getElementById("modal-body");
+  if (!adminAuth) {
+    mb.innerHTML = `<h3>ВХОД В АДМИН-ПАНЕЛЬ</h3>
+      <input id="adm-pass" type="password" placeholder="Введите админ-пароль (7777)">
+      <button style="background:#d50000" onclick="checkAdmin()">ВОЙТИ</button>
+      <button style="background:#455a64" onclick="closeModal()">ОТМЕНА</button>`;
+    document.getElementById("modal").classList.remove("hide");
+    return;
+  }
+  mb.innerHTML = `<h3>АДМИН-ПАНЕЛЬ [LVL 5]</h3>
+    <div class="row" style="width:100%">
+      <button class="btn-act" style="flex:1" onclick="admCash(10000)">+$10 000</button>
+      <button class="btn-act" style="flex:1" onclick="admCash(100000)">+$100 000</button>
+    </div>
+    <div class="row" style="width:100%">
+      <button style="flex:1" onclick="admLvl()">+1 Уровень</button>
+      <button style="flex:1;background:#00838f" onclick="admClear()">Снять розыск</button>
+    </div>
+    <button style="background:${godMode ? '#2e7d32' : '#455a64'}" onclick="toggleGod()">
+      Режим Бога / Анти-МВД: ${godMode ? 'ВКЛ' : 'ВЫКЛ'}
+    </button>
+    <b>Телепорт:</b>
+    <div class="row" style="width:100%">
+      <button style="flex:1;padding:10px" onclick="admTp(640,740)">Стройка</button>
+      <button style="flex:1;padding:10px" onclick="admTp(1650,740)">Автосалон</button>
+    </div>
+    <div class="row" style="width:100%">
+      <button style="flex:1;padding:10px" onclick="admTp(650,1640)">МВД</button>
+      <button style="flex:1;padding:10px" onclick="admTp(1650,1640)">Таксопарк</button>
+    </div>
+    <b>Спавн авто рядом:</b>
+    <div class="row" style="width:100%">
+      <button style="flex:1;padding:10px;background:#e65100" onclick="admSpawn(1)">BMW M5</button>
+      <button style="flex:1;padding:10px;background:#e65100" onclick="admSpawn(2)">Гелик</button>
+      <button style="flex:1;padding:10px;background:#e65100" onclick="admSpawn(3)">Lambo</button>
+    </div>
+    <b>Создать промокод:</b>
+    <input id="new-p-code" placeholder="Код (например: BONUS)">
+    <input id="new-p-sum" type="number" placeholder="Сумма (например: 5000)">
+    <button class="btn-act" onclick="admCreatePromo()">СОЗДАТЬ ПРОМОКОД</button>
+    <button style="background:#c62828" onclick="closeModal()">ЗАКРЫТЬ</button>`;
+  document.getElementById("modal").classList.remove("hide");
+}
+function checkAdmin() {
+  if (document.getElementById("adm-pass").value === "7777") {
+    adminAuth = true;
+    toast("Вы авторизовались как Главный Администратор!");
+    openAdmin();
+  } else {
+    toast("Неверный админ-пароль!");
+  }
+}
+
+function admCash(amount) {
+  st.cash += amount;
+  save();
+  toast(`Админ: выдано +$${amount}`);
+}
+
+function admLvl() {
+  st.lvl++;
+  save();
+  toast(`Админ: установлен ${st.lvl} уровень`);
+}
+
+function admClear() {
+  st.stars = 0;
+  save();
+  toast("Админ: розыск полностью очищен");
+}
+
+function toggleGod() {
+  godMode = !godMode;
+  if (godMode) st.stars = 0;
+  openAdmin();
+}
+
+function admTp(x, y) {
+  pl.x = x;
+  pl.y = y;
+  if (pl.inCar) { pl.inCar.x = x; pl.inCar.y = y; pl.inCar.spd = 0; }
+  closeModal();
+  toast("Админ: телепортация выполнена");
+}
+
+function admSpawn(id) {
+  const c = CARS_DB[id];
+  cars.push({ x: pl.x + 70, y: pl.y, a: 0, spd: 0, max: c.spd, col: c.col, name: "[ADM] " + c.name, owner: true });
+  closeModal();
+  toast(`Админ: заспавнен ${c.name}`);
+}
+
+function admCreatePromo() {
+  const code = document.getElementById("new-p-code").value.trim().toUpperCase();
+  const sum = parseInt(document.getElementById("new-p-sum").value);
+  if (!code || !sum || sum <= 0) { toast("Укажите код и сумму!"); return; }
+  st.customPromos[code] = sum;
+  save();
+  toast(`Промокод ${code} на $${sum} создан!`);
+}
+
+// Поддержка кастомных промокодов в планшете и защита GodMode
+const origUsePromo = usePromo;
+usePromo = function() {
+  const code = document.getElementById("promo-in").value.trim().toUpperCase();
+  if (st.promos.includes(code)) { toast("Уже использован!"); return; }
+  if (st.customPromos && st.customPromos[code]) {
+    st.cash += st.customPromos[code];
+    st.promos.push(code);
+    save();
+    toast(`Промокод ${code} активирован! +$${st.customPromos[code]}`);
+    openTablet();
+    return;
+  }
+  origUsePromo();
+};
+
+const origUpdate = update;
+update = function(dt) {
+  if (godMode) st.stars = 0;
+  origUpdate(dt);
+};
+</script>
