@@ -3,123 +3,261 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Night Drift Delivery</title>
+<title>Crime City RP 2D</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;user-select:none}
-body{background:#0b0f0d;color:#fff;font-family:sans-serif;overflow:hidden;touch-action:none}
-.scr{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:15px}
-.hide{display:none!important}
-h1{font-size:34px;color:#ffcc00;text-align:center;text-shadow:0 0 15px #ff9900}
-button{width:100%;max-width:320px;padding:16px;font-size:20px;font-weight:bold;border:none;border-radius:12px;color:#fff;background:#1e88e5}
-button:active{transform:scale(0.97)}
-.green{background:#2e7d32}.red{background:#c62828}.gray{background:#455a64}
-#hud{position:fixed;top:12px;left:0;right:0;text-align:center;font-size:18px;font-weight:bold;z-index:5;text-shadow:1px 1px 3px #000}
-#nitro{position:fixed;bottom:25px;right:20px;width:110px;padding:18px 0;background:#ff6d00;border-radius:50px;z-index:5}
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:sans-serif}
+body{background:#111;color:#fff;overflow:hidden;touch-action:none}
 canvas{display:block;width:100vw;height:100vh}
+.hud-top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:10}
+.panel{background:rgba(15,20,30,0.85);border:1px solid rgba(255,255,255,0.15);padding:8px 14px;border-radius:12px;font-size:14px;line-height:1.4}
+.money{color:#4caf50;font-weight:bold;font-size:16px}
+.stars{color:#ffc107;letter-spacing:2px}
+#joy-zone{position:fixed;bottom:20px;left:20px;width:130px;height:130px;background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.2);border-radius:50%;z-index:10}
+#joy-stick{position:absolute;top:40px;left:40px;width:46px;height:46px;background:rgba(255,255,255,0.6);border-radius:50%;pointer-events:none}
+.btns{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:10;align-items:flex-end}
+.row{display:flex;gap:10px}
+button{padding:14px 18px;border:none;border-radius:14px;font-weight:bold;font-size:15px;color:#fff;background:#1976d2;box-shadow:0 4px 10px rgba(0,0,0,0.5)}
+button:active{transform:scale(0.95)}
+.btn-car{background:#e65100}.btn-act{background:#2e7d32}.btn-tab{background:#6a1b9a}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:20;padding:15px}
+.hide{display:none!important}
+.box{background:#1a2230;border:1px solid #37474f;border-radius:16px;padding:20px;width:100%;max-width:380px;max-height:85vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.item{background:#263238;padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+input{padding:12px;border-radius:8px;border:1px solid #546e7a;background:#101620;color:#fff;font-size:16px;width:100%}
+#toast{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.85);border-left:4px solid #ff9800;padding:10px 18px;border-radius:8px;font-size:14px;z-index:15;transition:opacity 0.3s;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
-<div id="menu" class="scr">
-  <h1>NIGHT DRIFT<br>DELIVERY</h1>
-  <div id="stats" style="font-size:18px;text-align:center;line-height:1.5"></div>
-  <button class="green" onclick="startGame()">ВЫЕХАТЬ НА ЗАКАЗ</button>
-  <button onclick="openGarage()">ГАРАЖ И ТАЧКИ</button>
+<div class="hud-top">
+  <div class="panel">
+    <div id="p-name">Гражданин [LVL 1]</div>
+    <div class="money" id="p-cash">$500</div>
+    <div id="p-job">Безработный</div>
+    <div class="stars" id="p-stars">☆☆☆☆☆</div>
+  </div>
+  <div class="panel" style="text-align:right">
+    <div id="p-zone">Центр города</div>
+    <div id="p-speed" style="color:#00e5ff">Пешком</div>
+    <div style="font-size:12px;color:#aaa">HP: <span id="p-hp">100</span>%</div>
+  </div>
 </div>
-<div id="garage" class="scr hide">
-  <h2 id="gbal">ГАРАЖ</h2>
-  <div id="cars" style="width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px"></div>
-  <button class="red" onclick="showMenu()">НАЗАД</button>
+<div id="toast"></div>
+<div id="joy-zone"><div id="joy-stick"></div></div>
+<div class="btns">
+  <div class="row">
+    <button class="btn-act hide" id="btn-act" onclick="doAction()">ДЕЙСТВИЕ</button>
+    <button class="btn-car" onclick="toggleCar()">АВТО</button>
+  </div>
+  <div class="row">
+    <button class="btn-tab" onclick="openTablet()">ПЛАНШЕТ</button>
+  </div>
 </div>
-<div id="hud" class="hide"></div>
-<button id="nitro" class="hide" onclick="useNitro()">НИТРО</button>
+<div id="modal" class="modal hide">
+  <div class="box" id="modal-body"></div>
+</div>
 <canvas id="c"></canvas>
 <script>
-const CARS=[
-  {n:"Старый Хэтч",c:"#29b6f6",sp:1,st:1,p:0},
-  {n:"Уличный Купе",c:"#66bb6a",sp:1.2,st:1.2,p:50},
-  {n:"Дрифт-Корч",c:"#ef5350",sp:1.4,st:1.4,p:150},
-  {n:"Ночной Гиперкар",c:"#ffca28",sp:1.7,st:1.6,p:350}
+const CARS_DB=[
+  {id:0,name:"ВАЗ 2107",price:800,spd:260,col:"#b0bec5"},
+  {id:1,name:"BMW M5 F90",price:3500,spd:380,col:"#1e88e5"},
+  {id:2,name:"Mercedes G63",price:7000,spd:360,col:"#212121"},
+  {id:3,name:"Lamborghini",price:15000,spd:460,col:"#fdd835"}
 ];
-let d=JSON.parse(localStorage.getItem("nd_save")||'{"c":0,"b":0,"u":[0],"s":0}');
-const save=()=>localStorage.setItem("nd_save",JSON.stringify(d));
+let st=JSON.parse(localStorage.getItem("rp_save")||'{"cash":500,"exp":0,"lvl":1,"hp":100,"stars":0,"owned":[],"curCar":-1,"promos":[]}');
+const save=()=>localStorage.setItem("rp_save",JSON.stringify(st));
 const cv=document.getElementById("c"),ctx=cv.getContext("2d");
-let W,H,run=false,steer=0,nitro=0,dist=0,cash=0,off=0,traf=[],pick=[],spT=0,cx,cy,cw,ch,rm,rw,bsp;
-function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}
-window.onresize=resize;resize();
-function showMenu(){
-  run=false;
-  ["garage","hud","nitro"].forEach(i=>document.getElementById(i).classList.add("hide"));
-  document.getElementById("menu").classList.remove("hide");
-  document.getElementById("stats").innerHTML=`Тачка: <b>${CARS[d.s].n}</b><br>Рекорд: ${Math.floor(d.b)} м | Деньги: $${d.c}`;
+let W,H;function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}window.onresize=resize;resize();
+
+const MAP=2400;
+let pl={x:1150,y:1150,a:0,inCar:null,job:null,hasBox:false,target:null};
+let cars=[
+  {x:1230,y:1120,a:0,spd:0,max:260,col:"#b0bec5",name:"Арендный ВАЗ",owner:true},
+  {x:900,y:1250,a:1.57,spd:0,max:320,col:"#e53935",name:"Спорткар",owner:false}
+];
+let cops=[{x:400,y:400,a:0,spd:0},{x:2000,y:1800,a:0,spd:0}];
+let npcs=[];for(let i=0;i<18;i++)npcs.push({x:200+Math.random()*2000,y:200+Math.random()*2000,dx:1,dy:0,t:0,col:`hsl(${Math.random()*360},60%,55%)`});
+
+const ZONES=[
+  {id:"work",name:"СТРОЙКА (Работа)",x:550,y:650,w:180,h:180,col:"#ff9800"},
+  {id:"box_drop",name:"СКЛАД СДАЧИ",x:820,y:650,w:140,h:140,col:"#4caf50"},
+  {id:"dealer",name:"АВТОСАЛОН",x:1550,y:650,w:220,h:180,col:"#2196f3"},
+  {id:"police",name:"УЧАСТОК МВД",x:550,y:1550,w:200,h:180,col:"#3f51b5"},
+  {id:"taxi",name:"ТАКСОПАРК / КУРЬЕР",x:1550,y:1550,w:200,h:180,col:"#fdd835"}
+];
+
+let joy={active:false,dx:0,dy:0};
+const jz=document.getElementById("joy-zone"),js=document.getElementById("joy-stick");
+jz.addEventListener("touchstart",e=>{e.preventDefault();joy.active=true;moveJoy(e.touches[0])},{passive:false});
+jz.addEventListener("touchmove",e=>{e.preventDefault();if(joy.active)moveJoy(e.touches[0])},{passive:false});
+jz.addEventListener("touchend",()=>{joy.active=false;joy.dx=0;joy.dy=0;js.style.transform="translate(0,0)"});
+function moveJoy(t){
+  const r=jz.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+  let dx=t.clientX-cx,dy=t.clientY-cy,dist=Math.hypot(dx,dy),max=42;
+  if(dist>max){dx=dx/dist*max;dy=dy/dist*max}
+  js.style.transform=`translate(${dx}px,${dy}px)`;
+  joy.dx=dx/max;joy.dy=dy/max;
 }
-function openGarage(){
-  document.getElementById("menu").classList.add("hide");
-  document.getElementById("garage").classList.remove("hide");
-  document.getElementById("gbal").innerText=`ГАРАЖ ($${d.c})`;
-  const box=document.getElementById("cars");box.innerHTML="";
-  CARS.forEach((car,i)=>{
-    const b=document.createElement("button");
-    if(d.s===i){b.innerText=`${car.n} [ВЫБРАНА]`;b.className="green"}
-    else if(d.u.includes(i)){b.innerText=`${car.n} — Сесть`;b.onclick=()=>{d.s=i;save();openGarage()}}
-    else{b.innerText=`${car.n} — Купить ($${car.p})`;b.className="gray";b.onclick=()=>{if(d.c>=car.p){d.c-=car.p;d.u.push(i);d.s=i;save();openGarage()}}}
-    box.appendChild(b);
-  });
+function toast(msg){
+  const el=document.getElementById("toast");el.innerText=msg;el.style.opacity=1;
+  clearTimeout(el.tm);el.tm=setTimeout(()=>el.style.opacity=0,2500);
 }
-function startGame(){
-  ["menu","garage"].forEach(i=>document.getElementById(i).classList.add("hide"));
-  ["hud","nitro"].forEach(i=>document.getElementById(i).classList.remove("hide"));
-  const car=CARS[d.s];
-  rm=W*0.12;rw=W-rm*2;cw=rw*0.14;ch=cw*1.7;cx=W/2-cw/2;cy=H*0.72;
-  bsp=H*0.45*car.sp;steer=0;nitro=0;dist=0;cash=0;traf=[];pick=[];spT=0;run=true;
-  lastT=performance.now();requestAnimationFrame(loop);
+function addExp(v){
+  st.exp+=v;if(st.exp>=st.lvl*100){st.exp-=st.lvl*100;st.lvl++;toast(`НОВЫЙ УРОВЕНЬ: ${st.lvl}!`)}
+  save();
 }
-function useNitro(){if(run&&nitro<=0)nitro=2}
-cv.addEventListener("touchstart",e=>{e.preventDefault();if(!run){showMenu();return}steer=e.touches[0].clientX<W/2?-1:1},{passive:false});
-cv.addEventListener("touchend",()=>steer=0);
-cv.addEventListener("mousedown",e=>{if(!run){showMenu();return}steer=e.clientX<W/2?-1:1});
-cv.addEventListener("mouseup",()=>steer=0);
-let lastT=0;
-function loop(t){
-  if(!run)return;
-  const dt=Math.min((t-lastT)/1000,0.05);lastT=t;
-  const car=CARS[d.s],spd=bsp*(nitro>0?1.7:1);
-  if(nitro>0)nitro-=dt;
-  bsp+=dt*4;dist+=(spd*dt)/20;off=(off+spd*dt)%120;
-  cx=Math.max(rm,Math.min(W-rm-cw,cx+steer*W*0.75*car.st*dt));
-  spT-=dt;
-  if(spT<=0){
-    spT=0.75+Math.random()*0.6;
-    traf.push({x:rm+Math.random()*(rw-cw),y:-ch,c:["#ef5350","#cfd8dc","#ab47bc"][Math.floor(Math.random()*3)]});
-    if(Math.random()<0.75)pick.push({x:rm+Math.random()*(rw-cw*0.6),y:-150,s:cw*0.6,pkg:Math.random()<0.35});
-  }
-  ctx.fillStyle="#0d1410";ctx.fillRect(0,0,W,H);
-  ctx.fillStyle="#222328";ctx.fillRect(rm,0,rw,H);
-  ctx.fillStyle="#ffa000";ctx.fillRect(rm-6,0,6,H);ctx.fillRect(W-rm,0,6,H);
-  ctx.fillStyle="rgba(255,255,255,0.4)";
-  for(let y=off-120;y<H;y+=120)ctx.fillRect(W/2-4,y,8,60);
-  for(let i=pick.length-1;i>=0;i--){
-    let p=pick[i];p.y+=spd*dt;
-    ctx.fillStyle=p.pkg?"#00e676":"#ffd600";
-    if(p.pkg)ctx.fillRect(p.x,p.y,p.s,p.s);else{ctx.beginPath();ctx.arc(p.x+p.s/2,p.y+p.s/2,p.s/2,0,7);ctx.fill()}
-    if(p.y>H)pick.splice(i,1);
-    else if(cx<p.x+p.s&&cx+cw>p.x&&cy<p.y+p.s&&cy+ch>p.y){cash+=p.pkg?15:5;pick.splice(i,1)}
-  }
-  for(let i=traf.length-1;i>=0;i--){
-    let tr=traf[i];tr.y+=spd*0.75*dt;
-    ctx.fillStyle=tr.c;ctx.fillRect(tr.x,tr.y,cw,ch);
-    if(tr.y>H)traf.splice(i,1);
-    else if(cx<tr.x+cw&&cx+cw>tr.x&&cy<tr.y+ch&&cy+ch>tr.y){
-      run=false;d.c+=cash;if(dist>d.b)d.b=dist;save();
-      document.getElementById("hud").innerHTML=`АВАРИЯ! ${Math.floor(dist)} м (+$${cash})<br>Нажми на экран`;
+function toggleCar(){
+  if(pl.inCar){pl.x=pl.inCar.x+45;pl.y=pl.inCar.y;pl.inCar.spd=0;pl.inCar=null;toast("Вы вышли из машины");return}
+  for(let c of cars){
+    if(Math.hypot(pl.x-c.x,pl.y-c.y)<75){
+      pl.inCar=c;toast(`Вы сели в: ${c.name}`);
+      if(!c.owner){st.stars=Math.min(5,st.stars+1);toast("УГОН АВТО! Розыск +1 звезда");save()}
       return;
     }
   }
-  if(nitro>0){ctx.fillStyle="#00e5ff";ctx.fillRect(cx+cw*0.25,cy+ch,cw*0.5,24)}
-  ctx.fillStyle=car.c;ctx.fillRect(cx,cy,cw,ch);
-  document.getElementById("hud").innerText=`${Math.floor(dist)} м | $${cash} | Нитро: ${nitro>0?"ДА":"ГОТОВО"}`;
-  requestAnimationFrame(loop);
+  toast("Рядом нет машины");
 }
-showMenu();
+let nearZone=null;
+function doAction(){
+  if(!nearZone)return;
+  if(nearZone.id==="work"){
+    if(pl.job!=="loader"){pl.job="loader";pl.hasBox=true;toast("Вы грузчик! Несите ящик на зеленый склад")}
+    else if(!pl.hasBox){pl.hasBox=true;toast("Взяли ящик! Несите на склад")}
+  }else if(nearZone.id==="box_drop"&&pl.job==="loader"&&pl.hasBox){
+    pl.hasBox=false;st.cash+=120;addExp(25);save();toast("Ящик сдан! Зарплата +$120");
+  }else if(nearZone.id==="dealer"){openDealer()}
+  else if(nearZone.id==="police"&&st.stars>0){
+    let fine=st.stars*200;
+    if(st.cash>=fine){st.cash-=fine;st.stars=0;save();toast(`Штраф $${fine} оплачен. Розыск снят!`)}
+    else toast(`Нужно $${fine} для оплаты штрафа!`);
+  }else if(nearZone.id==="taxi"){
+    if(!pl.inCar){toast("Сначала сядьте в машину!");return}
+    pl.job="courier";pl.target={x:300+Math.random()*1800,y:300+Math.random()*1800};
+    toast("Заказ принят! Едьте на желтую метку");
+  }
+}
+function openDealer(){
+  const mb=document.getElementById("modal-body");
+  mb.innerHTML=`<h3>АВТОСАЛОН (Баланс: $${st.cash})</h3>`;
+  CARS_DB.forEach(c=>{
+    const own=st.owned.includes(c.id);
+    mb.innerHTML+=`<div class="item"><div><b>${c.name}</b><br><small>Скорость: ${Math.floor(c.spd/2)} км/ч</small></div><button onclick="buyCar(${c.id})">${own?"Заспавнить":"$"+c.price}</button></div>`;
+  });
+  mb.innerHTML+=`<button style="background:#c62828" onclick="closeModal()">ЗАКРЫТЬ</button>`;
+  document.getElementById("modal").classList.remove("hide");
+}
+function buyCar(id){
+  const c=CARS_DB[id];
+  if(!st.owned.includes(id)){
+    if(st.cash<c.price){toast("Не хватает денег!");return}
+    st.cash-=c.price;st.owned.push(id);addExp(50);toast(`Куплена ${c.name}!`);
+  }else toast(`${c.name} доставлена на парковку!`);
+  cars.push({x:pl.x+80,y:pl.y,a:0,spd:0,max:c.spd,col:c.col,name:c.name,owner:true});
+  save();closeModal();
+}
+function openTablet(){
+  const mb=document.getElementById("modal-body");
+  mb.innerHTML=`<h3>ИГРОВОЙ ПЛАНШЕТ</h3><div class="panel">Уровень: <b>${st.lvl}</b> (${st.exp}/${st.lvl*100} EXP)<br>Баланс: <b style="color:#4caf50">$${st.cash}</b><br>Авто: <b>${st.owned.length}</b></div><input id="promo-in" placeholder="Промокод: START"><button class="btn-act" onclick="usePromo()">АКТИВИРОВАТЬ</button><button style="background:#c62828" onclick="closeModal()">ЗАКРЫТЬ</button>`;
+  document.getElementById("modal").classList.remove("hide");
+}
+function usePromo(){
+  const code=document.getElementById("promo-in").value.trim().toUpperCase();
+  if(st.promos.includes(code)){toast("Уже использован!");return}
+  if(code==="START"||code==="MATRESHKA"){st.cash+=1500;st.promos.push(code);addExp(40);save();toast("Промокод активирован! +$1500");openTablet()}
+  else toast("Неверный промокод!");
+}
+function closeModal(){document.getElementById("modal").classList.add("hide")}
+let lastT=performance.now();
+function loop(t){const dt=Math.min((t-lastT)/1000,0.05);lastT=t;update(dt);draw();requestAnimationFrame(loop)}
+
+function update(dt){
+  if(pl.inCar){
+    let c=pl.inCar;
+    if(joy.active){
+      let targetA=Math.atan2(joy.dy,joy.dx),diff=Math.atan2(Math.sin(targetA-c.a),Math.cos(targetA-c.a));
+      c.a+=diff*4*dt;c.spd=Math.min(c.max,c.spd+280*dt);
+    }else c.spd=Math.max(0,c.spd-320*dt);
+    c.x=Math.max(50,Math.min(MAP-50,c.x+Math.cos(c.a)*c.spd*dt));
+    c.y=Math.max(50,Math.min(MAP-50,c.y+Math.sin(c.a)*c.spd*dt));
+    pl.x=c.x;pl.y=c.y;pl.a=c.a;
+  }else if(joy.active){
+    pl.a=Math.atan2(joy.dy,joy.dx);let spd=pl.hasBox?110:165;
+    pl.x=Math.max(30,Math.min(MAP-30,pl.x+Math.cos(pl.a)*spd*dt));
+    pl.y=Math.max(30,Math.min(MAP-30,pl.y+Math.sin(pl.a)*spd*dt));
+  }
+  for(let n of npcs){
+    n.t-=dt;if(n.t<=0){n.t=2+Math.random()*3;let a=Math.random()*6.28;n.dx=Math.cos(a)*45;n.dy=Math.sin(a)*45}
+    n.x=Math.max(40,Math.min(MAP-40,n.x+n.dx*dt));n.y=Math.max(40,Math.min(MAP-40,n.y+n.dy*dt));
+    if(pl.inCar&&pl.inCar.spd>120&&Math.hypot(pl.x-n.x,pl.y-n.y)<32){n.x=200+Math.random()*2000;st.stars=Math.min(5,st.stars+1);save();toast("ДТП! Розыск +1 звезда")}
+  }
+  if(st.stars>0){
+    for(let cop of cops){
+      let a=Math.atan2(pl.y-cop.y,pl.x-cop.x);
+      cop.a=a;cop.x+=Math.cos(a)*(180+st.stars*25)*dt;cop.y+=Math.sin(a)*(180+st.stars*25)*dt;
+      if(Math.hypot(pl.x-cop.x,pl.y-cop.y)<45){
+        let fine=st.stars*150;st.cash=Math.max(0,st.cash-fine);st.stars=0;
+        if(pl.inCar){pl.inCar.spd=0;pl.inCar=null}
+        pl.x=650;pl.y=1640;save();toast(`АРЕСТ МВД! Штраф $${fine}`);
+      }
+    }
+  }
+  if(pl.job==="courier"&&pl.target&&Math.hypot(pl.x-pl.target.x,pl.y-pl.target.y)<70){
+    st.cash+=220;addExp(35);save();pl.target=null;pl.job=null;toast("Заказ доставлен! +$220");
+  }
+  nearZone=null;
+  for(let z of ZONES){if(pl.x>z.x&&pl.x<z.x+z.w&&pl.y>z.y&&pl.y<z.y+z.h){nearZone=z;break}}
+  const ba=document.getElementById("btn-act");
+  if(nearZone){ba.classList.remove("hide");ba.innerText=nearZone.id==="dealer"?"МАГАЗИН":nearZone.id==="police"?"СНЯТЬ РОЗЫСК":"РАБОТАТЬ"}
+  else ba.classList.add("hide");
+
+  document.getElementById("p-name").innerText=`Игрок [LVL ${st.lvl}]`;
+  document.getElementById("p-cash").innerText=`$${st.cash}`;
+  document.getElementById("p-job").innerText=pl.job==="loader"?"Грузчик":pl.job==="courier"?"Авто-курьер":"Гражданин";
+  document.getElementById("p-stars").innerText="★".repeat(st.stars)+"☆".repeat(5-st.stars);
+  document.getElementById("p-zone").innerText=nearZone?nearZone.name:"Улицы города";
+  document.getElementById("p-speed").innerText=pl.inCar?`${Math.floor(pl.inCar.spd/2)} км/ч`:"Пешком";
+}
+
+function draw(){
+  ctx.fillStyle="#1b261d";ctx.fillRect(0,0,W,H);
+  ctx.save();ctx.translate(W/2-pl.x,H/2-pl.y);
+  ctx.fillStyle="#2c3036";
+  for(let g=400;g<=2000;g+=800){ctx.fillRect(0,g-70,MAP,140);ctx.fillRect(g-70,0,140,MAP)}
+  ctx.strokeStyle="rgba(255,255,255,0.35)";ctx.lineWidth=4;ctx.setLineDash([25,25]);
+  for(let g=400;g<=2000;g+=800){ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(MAP,g);ctx.stroke();ctx.beginPath();ctx.moveTo(g,0);ctx.lineTo(g,MAP);ctx.stroke()}
+  ctx.setLineDash([]);
+  for(let z of ZONES){
+    ctx.fillStyle=z.col+"33";ctx.fillRect(z.x,z.y,z.w,z.h);ctx.strokeStyle=z.col;ctx.lineWidth=3;ctx.strokeRect(z.x,z.y,z.w,z.h);
+    ctx.fillStyle="#fff";ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.fillText(z.name,z.x+z.w/2,z.y+z.h/2);
+  }
+  if(pl.target){ctx.fillStyle="rgba(255,235,59,0.4)";ctx.beginPath();ctx.arc(pl.target.x,pl.target.y,45,0,7);ctx.fill();ctx.strokeStyle="#ffeb3b";ctx.lineWidth=3;ctx.stroke()}
+  for(let n of npcs){ctx.fillStyle=n.col;ctx.beginPath();ctx.arc(n.x,n.y,13,0,7);ctx.fill()}
+  for(let c of cars){
+    ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
+    ctx.fillStyle="rgba(255,255,200,0.18)";ctx.beginPath();ctx.moveTo(25,-12);ctx.lineTo(130,-45);ctx.lineTo(130,45);ctx.lineTo(25,12);ctx.fill();
+    ctx.fillStyle=c.col;ctx.fillRect(-30,-17,60,34);ctx.fillStyle="#101820";ctx.fillRect(4,-13,14,26);ctx.restore();
+  }
+  if(st.stars>0){
+    let blink=Math.floor(Date.now()/150)%2===0;
+    for(let cop of cops){
+      ctx.save();ctx.translate(cop.x,cop.y);ctx.rotate(cop.a);
+      ctx.fillStyle="#fff";ctx.fillRect(-30,-17,60,34);ctx.fillStyle="#1565c0";ctx.fillRect(-10,-17,20,34);
+      ctx.fillStyle=blink?"#ff1744":"#2979ff";ctx.fillRect(-4,-10,8,20);ctx.restore();
+    }
+  }
+  if(!pl.inCar){
+    ctx.save();ctx.translate(pl.x,pl.y);ctx.rotate(pl.a);
+    ctx.fillStyle="#00e5ff";ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();
+    if(pl.hasBox){ctx.fillStyle="#d84315";ctx.fillRect(8,-10,16,20)}
+    ctx.restore();
+  }
+  ctx.restore();
+  const ms=110,mx=W-ms-12,my=85;
+  ctx.fillStyle="rgba(0,0,0,0.75)";ctx.fillRect(mx,my,ms,ms);ctx.strokeStyle="#546e7a";ctx.lineWidth=2;ctx.strokeRect(mx,my,ms,ms);
+  for(let z of ZONES){ctx.fillStyle=z.col;ctx.fillRect(mx+z.x/MAP*ms,my+z.y/MAP*ms,6,6)}
+  if(pl.target){ctx.fillStyle="#ffeb3b";ctx.fillRect(mx+pl.target.x/MAP*ms-3,my+pl.target.y/MAP*ms-3,7,7)}
+  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(mx+pl.x/MAP*ms,my+pl.y/MAP*ms,3.5,0,7);ctx.fill();
+}
+requestAnimationFrame(loop);
 </script>
 </body>
 </html>
