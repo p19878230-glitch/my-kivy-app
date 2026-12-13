@@ -21,9 +21,9 @@ jobs:
           rm -rf www android package.json package-lock.json node_modules
           mkdir -p www
           cp index.html www/
-          cp -r models www/ 2>/dev/null || true
           npm init -y
-          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npm install three@0.128.0 @capacitor/core @capacitor/cli @capacitor/android
+          cp node_modules/three/build/three.min.js www/three.min.js
           npx cap init "Russia RP 3D" "org.nightdrift.app" --web-dir www
           npx cap add android
           npx cap sync android

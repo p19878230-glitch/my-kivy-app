@@ -109,11 +109,11 @@ const texList=[makeWinTex("#546e7a"),makeWinTex("#6d4c41"),makeWinTex("#455a64")
     b.position.set(bx,h/2,bz);b.castShadow=true;b.receiveShadow=true;scene.add(b);
   });
 });
-const loader=new THREE.GLTFLoader();
+const loader=null;
 let player=new THREE.Group(),mixer=null,actions={},activeAct=null,carTemplate=null,cars=[];
 player.position.set(6,0,6);scene.add(player);
 
-loader.load("models/player.glb",gltf=>{
+if(false)loader.load("models/player.glb",gltf=>{
   const m=gltf.scene;m.scale.set(1.35,1.35,1.35);m.rotation.y=Math.PI;
   m.traverse(o=>{if(o.isMesh)o.castShadow=true});
   player.add(m);mixer=new THREE.AnimationMixer(m);
@@ -147,7 +147,7 @@ function spawn3DCar(x,z,colHex,name,maxSpd){
   return obj;
 }
 
-loader.load("models/car.glb",gltf=>{
+if(false)loader.load("models/car.glb",gltf=>{
   carTemplate=gltf.scene;carTemplate.scale.set(1.25,1.25,1.25);carTemplate.rotation.y=Math.PI;
   spawn3DCar(10,10,0xdcdcdc,"Lada Vesta Sport",0.8);
   spawn3DCar(-10,14,0xd50000,"Ferrari F8 Tributo",1.35);
