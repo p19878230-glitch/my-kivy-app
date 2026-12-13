@@ -3,496 +3,281 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Crime City RP 2D</title>
+<title>Russia RP 3D</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;font-family:sans-serif}
-body{background:#111;color:#fff;overflow:hidden;touch-action:none}
+body{background:#1b263b;overflow:hidden;touch-action:none}
 canvas{display:block;width:100vw;height:100vh}
-.hud-top{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:10}
-.panel{background:rgba(15,20,30,0.85);border:1px solid rgba(255,255,255,0.15);padding:8px 14px;border-radius:12px;font-size:14px;line-height:1.4}
-.money{color:#4caf50;font-weight:bold;font-size:16px}
-.stars{color:#ffc107;letter-spacing:2px}
-#joy-zone{position:fixed;bottom:20px;left:20px;width:130px;height:130px;background:rgba(255,255,255,0.08);border:2px solid rgba(255,255,255,0.2);border-radius:50%;z-index:10}
-#joy-stick{position:absolute;top:40px;left:40px;width:46px;height:46px;background:rgba(255,255,255,0.6);border-radius:50%;pointer-events:none}
-.btns{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:10px;z-index:10;align-items:flex-end}
+.hud{position:fixed;top:10px;left:10px;right:10px;display:flex;justify-content:space-between;pointer-events:none;z-index:10}
+.box{background:rgba(10,14,22,0.85);color:#fff;padding:8px 14px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);font-size:13px;line-height:1.4}
+.cash{color:#4caf50;font-weight:bold;font-size:16px}
+#joy{position:fixed;bottom:22px;left:22px;width:130px;height:130px;background:rgba(255,255,255,0.12);border:2px solid rgba(255,255,255,0.35);border-radius:50%;z-index:10}
+#stick{position:absolute;top:41px;left:41px;width:44px;height:44px;background:#fff;border-radius:50%;opacity:0.85}
+.btns{position:fixed;bottom:22px;right:22px;display:flex;flex-direction:column;gap:10px;align-items:flex-end;z-index:10}
 .row{display:flex;gap:10px}
-button{padding:14px 18px;border:none;border-radius:14px;font-weight:bold;font-size:15px;color:#fff;background:#1976d2;box-shadow:0 4px 10px rgba(0,0,0,0.5)}
+button{padding:14px 18px;border:none;border-radius:14px;color:#fff;font-weight:bold;font-size:14px;background:#1976d2;box-shadow:0 4px 12px rgba(0,0,0,0.5)}
 button:active{transform:scale(0.95)}
-.btn-car{background:#e65100}.btn-act{background:#2e7d32}.btn-tab{background:#6a1b9a}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:20;padding:15px}
 .hide{display:none!important}
-.box{background:#1a2230;border:1px solid #37474f;border-radius:16px;padding:20px;width:100%;max-width:380px;max-height:85vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
-.item{background:#263238;padding:12px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
-input{padding:12px;border-radius:8px;border:1px solid #546e7a;background:#101620;color:#fff;font-size:16px;width:100%}
-#toast{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.85);border-left:4px solid #ff9800;padding:10px 18px;border-radius:8px;font-size:14px;z-index:15;transition:opacity 0.3s;opacity:0;pointer-events:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;align-items:center;justify-content:center;z-index:20;padding:15px}
+.panel{background:#18202c;color:#fff;border:1px solid #37474f;border-radius:16px;padding:18px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:10px;max-height:85vh;overflow-y:auto}
+.item{background:#263238;padding:10px;border-radius:10px;display:flex;justify-content:space-between;align-items:center}
+input{padding:11px;border-radius:8px;border:1px solid #546e7a;background:#0e131a;color:#fff;font-size:15px;width:100%}
+#toast{position:fixed;top:85px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.88);color:#fff;border-left:4px solid #ff9800;padding:10px 16px;border-radius:8px;font-size:14px;z-index:15;opacity:0;transition:0.3s;pointer-events:none}
 </style>
+<script src="https://cloudflare.com"></script>
+<script src="https://jsdelivr.net"></script>
 </head>
 <body>
-<div class="hud-top">
-  <div class="panel">
-    <div id="p-name">Гражданин [LVL 1]</div>
-    <div class="money" id="p-cash">$500</div>
-    <div id="p-job">Безработный</div>
-    <div class="stars" id="p-stars">☆☆☆☆☆</div>
+<div class="hud">
+  <div class="box">
+    <div id="h-lvl">Гражданин [LVL 1]</div>
+    <div class="cash" id="h-cash">$1000</div>
+    <div id="h-stars" style="color:#ffc107">☆☆☆☆☆</div>
   </div>
-  <div class="panel" style="text-align:right">
-    <div id="p-zone">Центр города</div>
-    <div id="p-speed" style="color:#00e5ff">Пешком</div>
-    <div style="font-size:12px;color:#aaa">HP: <span id="p-hp">100</span>%</div>
+  <div class="box" style="text-align:right">
+    <div id="h-zone">Центральный проспект</div>
+    <div id="h-spd" style="color:#00e5ff">Пешком</div>
   </div>
 </div>
 <div id="toast"></div>
-<div id="joy-zone"><div id="joy-stick"></div></div>
+<div id="joy"><div id="stick"></div></div>
 <div class="btns">
   <div class="row">
-    <button class="btn-act hide" id="btn-act" onclick="doAction()">ДЕЙСТВИЕ</button>
-    <button class="btn-car" onclick="toggleCar()">АВТО</button>
+    <button id="b-act" class="hide" style="background:#2e7d32" onclick="doAct()">ДЕЙСТВИЕ</button>
+    <button style="background:#ef6c00" onclick="toggleCar()">СЕСТЬ / ВЫЙТИ</button>
   </div>
   <div class="row">
-    <button class="btn-tab" onclick="openTablet()">ПЛАНШЕТ</button><button id="btn-adm" class="hide" style="background:#d50000" onclick="openAdmin()">АДМИН</button>
+    <button style="background:#6a1b9a" onclick="openTab()">ПЛАНШЕТ</button>
+    <button id="b-adm" class="hide" style="background:#d50000" onclick="openAdm()">АДМИН</button>
   </div>
 </div>
-<div id="modal" class="modal hide">
-  <div class="box" id="modal-body"></div>
-</div>
-<canvas id="c"></canvas>
+<div id="modal" class="modal hide"><div class="panel" id="m-body"></div></div>
 <script>
-const CARS_DB=[
-  {id:0,name:"ВАЗ 2107",price:800,spd:260,col:"#b0bec5"},
-  {id:1,name:"BMW M5 F90",price:3500,spd:380,col:"#1e88e5"},
-  {id:2,name:"Mercedes G63",price:7000,spd:360,col:"#212121"},
-  {id:3,name:"Lamborghini",price:15000,spd:460,col:"#fdd835"}
+const CARS=[
+  {id:0,n:"Lada Vesta Sport",p:800,spd:0.75,col:0xdcdcdc},
+  {id:1,n:"BMW M5 Competition",p:3500,spd:1.15,col:0x1565c0},
+  {id:2,n:"Mercedes G63 AMG",p:7000,spd:1.05,col:0x181818},
+  {id:3,n:"Ferrari F8 Tributo",p:15000,spd:1.45,col:0xd50000}
 ];
-let st=JSON.parse(localStorage.getItem("rp_save")||'{"cash":500,"exp":0,"lvl":1,"hp":100,"stars":0,"owned":[],"curCar":-1,"promos":[]}');
-const save=()=>localStorage.setItem("rp_save",JSON.stringify(st));
-const cv=document.getElementById("c"),ctx=cv.getContext("2d");
-let W,H;function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}window.onresize=resize;resize();
+let st=JSON.parse(localStorage.getItem("rp3d_v2")||'{"cash":1000,"lvl":1,"exp":0,"stars":0,"own":[],"promos":[],"cp":{}}');
+const save=()=>localStorage.setItem("rp3d_v2",JSON.stringify(st));
+const toast=m=>{const e=document.getElementById("toast");e.innerText=m;e.style.opacity=1;clearTimeout(e.t);e.t=setTimeout(()=>e.style.opacity=0,2500)};
 
-const MAP=2400;
-let pl={x:1150,y:1150,a:0,inCar:null,job:null,hasBox:false,target:null};
-let cars=[
-  {x:1230,y:1120,a:0,spd:0,max:260,col:"#b0bec5",name:"Арендный ВАЗ",owner:true},
-  {x:900,y:1250,a:1.57,spd:0,max:320,col:"#e53935",name:"Спорткар",owner:false}
-];
-let cops=[{x:400,y:400,a:0,spd:0},{x:2000,y:1800,a:0,spd:0}];
-let npcs=[];for(let i=0;i<18;i++)npcs.push({x:200+Math.random()*2000,y:200+Math.random()*2000,dx:1,dy:0,t:0,col:`hsl(${Math.random()*360},60%,55%)`});
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x6ba4d9);
+scene.fog=new THREE.FogExp2(0x6ba4d9,0.0055);
+const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,0.1,350);
+const ren=new THREE.WebGLRenderer({antialias:true});
+ren.setSize(innerWidth,innerHeight);ren.shadowMap.enabled=true;document.body.appendChild(ren.domElement);
+window.onresize=()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight)};
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x334455,1.0));
+const sun=new THREE.DirectionalLight(0xfff5e4,1.1);sun.position.set(80,150,60);sun.castShadow=true;scene.add(sun);
+
+function makeWinTex(baseHex){
+  const c=document.createElement("canvas");c.width=128;c.height=256;
+  const x=c.getContext("2d");x.fillStyle=baseHex;x.fillRect(0,0,128,256);
+  for(let r=12;r<240;r+=28){
+    for(let col=14;col<110;col+=28){
+      x.fillStyle=Math.random()>0.35?"#ffe082":"#1c2833";
+      x.fillRect(col,r,16,18);
+    }
+  }
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t;
+}
+
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(500,500),new THREE.MeshLambertMaterial({color:0x2d4c2b}));
+ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+
+const roadMat=new THREE.MeshLambertMaterial({color:0x26292e});
+const lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
+[-80,0,80].forEach(p=>{
+  const r1=new THREE.Mesh(new THREE.PlaneGeometry(16,420),roadMat);r1.rotation.x=-Math.PI/2;r1.position.set(p,0.04,0);scene.add(r1);
+  const r2=new THREE.Mesh(new THREE.PlaneGeometry(420,16),roadMat);r2.rotation.x=-Math.PI/2;r2.position.set(0,0.05,p);scene.add(r2);
+  for(let d=-190;d<=190;d+=14){
+    const l1=new THREE.Mesh(new THREE.PlaneGeometry(0.4,6),lineMat);l1.rotation.x=-Math.PI/2;l1.position.set(p,0.06,d);scene.add(l1);
+    const l2=new THREE.Mesh(new THREE.PlaneGeometry(6,0.4),lineMat);l2.rotation.x=-Math.PI/2;l2.position.set(d,0.07,p);scene.add(l2);
+  }
+});
+
+const texList=[makeWinTex("#546e7a"),makeWinTex("#6d4c41"),makeWinTex("#455a64"),makeWinTex("#78909c")];
+[-120,-40,40,120].forEach((bx,ix)=>{
+  [-120,-40,40,120].forEach((bz,iz)=>{
+    if(Math.abs(bx)===40&&Math.abs(bz)===40)return;
+    const h=22+((ix*7+iz*13)%5)*9;
+    const b=new THREE.Mesh(new THREE.BoxGeometry(28,h,28),new THREE.MeshLambertMaterial({map:texList[(ix+iz)%texList.length]}));
+    b.position.set(bx,h/2,bz);b.castShadow=true;b.receiveShadow=true;scene.add(b);
+  });
+});
+const loader=new THREE.GLTFLoader();
+let player=new THREE.Group(),mixer=null,actions={},activeAct=null,carTemplate=null,cars=[];
+player.position.set(6,0,6);scene.add(player);
+
+loader.load("models/player.glb",gltf=>{
+  const m=gltf.scene;m.scale.set(1.35,1.35,1.35);m.rotation.y=Math.PI;
+  m.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  player.add(m);mixer=new THREE.AnimationMixer(m);
+  gltf.animations.forEach(clip=>{actions[clip.name]=mixer.clipAction(clip)});
+  if(actions["Idle"]){activeAct=actions["Idle"];activeAct.play()}
+});
+
+function setAnim(name){
+  if(!actions[name]||activeAct===actions[name])return;
+  if(activeAct)activeAct.fadeOut(0.2);
+  activeAct=actions[name];activeAct.reset().fadeIn(0.2).play();
+}
+
+function spawn3DCar(x,z,colHex,name,maxSpd){
+  const wrap=new THREE.Group();wrap.position.set(x,0,z);scene.add(wrap);
+  const obj={mesh:wrap,spd:0,max:maxSpd,name:name,wheels:[]};cars.push(obj);
+  if(carTemplate){
+    const c=carTemplate.clone();
+    c.traverse(o=>{
+      if(o.isMesh){
+        o.castShadow=true;
+        if(o.name.toLowerCase().includes("body")){o.material=o.material.clone();o.material.color.setHex(colHex)}
+        if(o.name.toLowerCase().includes("wheel"))obj.wheels.push(o);
+      }
+    });
+    wrap.add(c);
+  }else{
+    const fb=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.9,4.5),new THREE.MeshLambertMaterial({color:colHex}));
+    fb.position.y=0.6;wrap.add(fb);
+  }
+  return obj;
+}
+
+loader.load("models/car.glb",gltf=>{
+  carTemplate=gltf.scene;carTemplate.scale.set(1.25,1.25,1.25);carTemplate.rotation.y=Math.PI;
+  spawn3DCar(10,10,0xdcdcdc,"Lada Vesta Sport",0.8);
+  spawn3DCar(-10,14,0xd50000,"Ferrari F8 Tributo",1.35);
+},undefined,()=>{spawn3DCar(10,10,0xdcdcdc,"Lada Vesta Sport",0.8)});
 
 const ZONES=[
-  {id:"work",name:"СТРОЙКА (Работа)",x:550,y:650,w:180,h:180,col:"#ff9800"},
-  {id:"box_drop",name:"СКЛАД СДАЧИ",x:820,y:650,w:140,h:140,col:"#4caf50"},
-  {id:"dealer",name:"АВТОСАЛОН",x:1550,y:650,w:220,h:180,col:"#2196f3"},
-  {id:"police",name:"УЧАСТОК МВД",x:550,y:1550,w:200,h:180,col:"#3f51b5"},
-  {id:"taxi",name:"ТАКСОПАРК / КУРЬЕР",x:1550,y:1550,w:200,h:180,col:"#fdd835"}
+  {id:"work",n:"СТРОЙКА (Работа)",x:40,z:-40,col:0xff9800},
+  {id:"dealer",n:"АВТОСАЛОН",x:-40,z:-40,col:0x2196f3},
+  {id:"police",n:"УЧАСТОК МВД",x:-40,z:40,col:0x3f51b5},
+  {id:"taxi",n:"ТАКСОПАРК",x:40,z:40,col:0xffeb3b}
 ];
+ZONES.forEach(z=>{
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(4.5,4.5,0.2,28),new THREE.MeshBasicMaterial({color:z.col,transparent:true,opacity:0.65}));
+  ring.position.set(z.x,0.12,z.z);scene.add(ring);
+});
 
-let joy={active:false,dx:0,dy:0};
-const jz=document.getElementById("joy-zone"),js=document.getElementById("joy-stick");
-jz.addEventListener("touchstart",e=>{e.preventDefault();joy.active=true;moveJoy(e.touches[0])},{passive:false});
-jz.addEventListener("touchmove",e=>{e.preventDefault();if(joy.active)moveJoy(e.touches[0])},{passive:false});
-jz.addEventListener("touchend",()=>{joy.active=false;joy.dx=0;joy.dy=0;js.style.transform="translate(0,0)"});
-function moveJoy(t){
-  const r=jz.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  let dx=t.clientX-cx,dy=t.clientY-cy,dist=Math.hypot(dx,dy),max=42;
-  if(dist>max){dx=dx/dist*max;dy=dy/dist*max}
-  js.style.transform=`translate(${dx}px,${dy}px)`;
-  joy.dx=dx/max;joy.dy=dy/max;
+let joy={a:false,x:0,y:0},inCar=null,camYaw=0,adminOn=false,nearZ=null,clock=new THREE.Clock();
+const jz=document.getElementById("joy"),stEl=document.getElementById("stick");
+jz.addEventListener("touchstart",e=>{e.preventDefault();joy.a=true;mJoy(e.touches[0])},{passive:false});
+jz.addEventListener("touchmove",e=>{e.preventDefault();if(joy.a)mJoy(e.touches[0])},{passive:false});
+jz.addEventListener("touchend",()=>{joy.a=false;joy.x=0;joy.y=0;stEl.style.transform="translate(0,0)"});
+function mJoy(t){
+  const r=jz.getBoundingClientRect(),dx=t.clientX-(r.left+65),dy=t.clientY-(r.top+65),d=Math.min(42,Math.hypot(dx,dy)),ang=Math.atan2(dy,dx);
+  stEl.style.transform=`translate(${Math.cos(ang)*d}px,${Math.sin(ang)*d}px)`;joy.x=Math.cos(ang)*(d/42);joy.y=Math.sin(ang)*(d/42);
 }
-function toast(msg){
-  const el=document.getElementById("toast");el.innerText=msg;el.style.opacity=1;
-  clearTimeout(el.tm);el.tm=setTimeout(()=>el.style.opacity=0,2500);
-}
-function addExp(v){
-  st.exp+=v;if(st.exp>=st.lvl*100){st.exp-=st.lvl*100;st.lvl++;toast(`НОВЫЙ УРОВЕНЬ: ${st.lvl}!`)}
-  save();
-}
+let lastX=null;
+ren.domElement.addEventListener("touchstart",e=>{lastX=e.touches[0].clientX});
+ren.domElement.addEventListener("touchmove",e=>{if(lastX!==null){camYaw-=(e.touches[0].clientX-lastX)*0.008;lastX=e.touches[0].clientX}});
+ren.domElement.addEventListener("touchend",()=>{lastX=null});
 function toggleCar(){
-  if(pl.inCar){pl.x=pl.inCar.x+45;pl.y=pl.inCar.y;pl.inCar.spd=0;pl.inCar=null;toast("Вы вышли из машины");return}
-  for(let c of cars){
-    if(Math.hypot(pl.x-c.x,pl.y-c.y)<75){
-      pl.inCar=c;toast(`Вы сели в: ${c.name}`);
-      if(!c.owner){st.stars=Math.min(5,st.stars+1);toast("УГОН АВТО! Розыск +1 звезда");save()}
-      return;
-    }
-  }
-  toast("Рядом нет машины");
+  if(inCar){player.visible=true;player.position.set(inCar.mesh.position.x+2.8,0,inCar.mesh.position.z);inCar.spd=0;inCar=null;toast("Вы вышли из авто");return}
+  for(let c of cars){if(player.position.distanceTo(c.mesh.position)<5.5){inCar=c;player.visible=false;toast("Вы сели в "+c.name);return}}
+  toast("Подойдите ближе к авто");
 }
-let nearZone=null;
-function doAction(){
-  if(!nearZone)return;
-  if(nearZone.id==="work"){
-    if(pl.job!=="loader"){pl.job="loader";pl.hasBox=true;toast("Вы грузчик! Несите ящик на зеленый склад")}
-    else if(!pl.hasBox){pl.hasBox=true;toast("Взяли ящик! Несите на склад")}
-  }else if(nearZone.id==="box_drop"&&pl.job==="loader"&&pl.hasBox){
-    pl.hasBox=false;st.cash+=120;addExp(25);save();toast("Ящик сдан! Зарплата +$120");
-  }else if(nearZone.id==="dealer"){openDealer()}
-  else if(nearZone.id==="police"&&st.stars>0){
-    let fine=st.stars*200;
-    if(st.cash>=fine){st.cash-=fine;st.stars=0;save();toast(`Штраф $${fine} оплачен. Розыск снят!`)}
-    else toast(`Нужно $${fine} для оплаты штрафа!`);
-  }else if(nearZone.id==="taxi"){
-    if(!pl.inCar){toast("Сначала сядьте в машину!");return}
-    pl.job="courier";pl.target={x:300+Math.random()*1800,y:300+Math.random()*1800};
-    toast("Заказ принят! Едьте на желтую метку");
-  }
+function doAct(){
+  if(!nearZ)return;
+  if(nearZ.id==="work"){st.cash+=180;st.exp+=30;if(st.exp>=st.lvl*100){st.exp=0;st.lvl++}save();toast("Зарплата на стройке: +$180")}
+  else if(nearZ.id==="dealer"){openDealer()}
+  else if(nearZ.id==="police"){st.stars=0;save();toast("Розыск снят в МВД!")}
+  else if(nearZ.id==="taxi"){st.cash+=300;save();toast("Заказ такси выполнен! +$300")}
 }
 function openDealer(){
-  const mb=document.getElementById("modal-body");
-  mb.innerHTML=`<h3>АВТОСАЛОН (Баланс: $${st.cash})</h3>`;
-  CARS_DB.forEach(c=>{
-    const own=st.owned.includes(c.id);
-    mb.innerHTML+=`<div class="item"><div><b>${c.name}</b><br><small>Скорость: ${Math.floor(c.spd/2)} км/ч</small></div><button onclick="buyCar(${c.id})">${own?"Заспавнить":"$"+c.price}</button></div>`;
+  const mb=document.getElementById("m-body");mb.innerHTML=`<h3>3D АВТОСАЛОН ($${st.cash})</h3>`;
+  CARS.forEach(c=>{
+    const own=st.own.includes(c.id);
+    mb.innerHTML+=`<div class="item"><div><b>${c.n}</b></div><button onclick="buyC(${c.id})">${own?"Взять":"$"+c.p}</button></div>`;
   });
-  mb.innerHTML+=`<button style="background:#c62828" onclick="closeModal()">ЗАКРЫТЬ</button>`;
+  mb.innerHTML+=`<button style="background:#c62828" onclick="clsM()">ЗАКРЫТЬ</button>`;
   document.getElementById("modal").classList.remove("hide");
 }
-function buyCar(id){
-  const c=CARS_DB[id];
-  if(!st.owned.includes(id)){
-    if(st.cash<c.price){toast("Не хватает денег!");return}
-    st.cash-=c.price;st.owned.push(id);addExp(50);toast(`Куплена ${c.name}!`);
-  }else toast(`${c.name} доставлена на парковку!`);
-  cars.push({x:pl.x+80,y:pl.y,a:0,spd:0,max:c.spd,col:c.col,name:c.name,owner:true});
-  save();closeModal();
+function buyC(id){
+  const c=CARS[id];
+  if(!st.own.includes(id)){if(st.cash<c.p){toast("Мало денег!");return}st.cash-=c.p;st.own.push(id)}
+  const p=inCar?inCar.mesh.position:player.position;
+  spawn3DCar(p.x+4.5,p.z,c.col,c.n,c.spd);save();clsM();toast(c.n+" доставлена!");
 }
-function openTablet(){
-  const mb=document.getElementById("modal-body");
-  mb.innerHTML=`<h3>ИГРОВОЙ ПЛАНШЕТ</h3><div class="panel">Уровень: <b>${st.lvl}</b> (${st.exp}/${st.lvl*100} EXP)<br>Баланс: <b style="color:#4caf50">$${st.cash}</b><br>Авто: <b>${st.owned.length}</b></div><input id="promo-in" placeholder="Промокод: START"><button class="btn-act" onclick="usePromo()">АКТИВИРОВАТЬ</button><button style="background:#c62828" onclick="closeModal()">ЗАКРЫТЬ</button>`;
+function openTab(){
+  const mb=document.getElementById("m-body");
+  mb.innerHTML=`<h3>ПЛАНШЕТ ИГРОКА</h3><div class="box">Уровень: ${st.lvl} | Баланс: $${st.cash}</div>
+  <input id="p-in" placeholder="Промокод или команда">
+  <button style="background:#2e7d32" onclick="useP()">ВВЕСТИ</button>
+  <button style="background:#c62828" onclick="clsM()">ЗАКРЫТЬ</button>`;
   document.getElementById("modal").classList.remove("hide");
 }
-function usePromo(){
-  const code=document.getElementById("promo-in").value.trim().toUpperCase();
+function useP(){
+  const v=document.getElementById("p-in").value.trim();
+  if(v.toLowerCase()==="/alogin"){openAdm();return}
+  const code=v.toUpperCase();
   if(st.promos.includes(code)){toast("Уже использован!");return}
-  if(code==="START"||code==="MATRESHKA"){st.cash+=1500;st.promos.push(code);addExp(40);save();toast("Промокод активирован! +$1500");openTablet()}
-  else toast("Неверный промокод!");
+  if(code==="START"||st.cp[code]){
+    const sum=code==="START"?2500:st.cp[code];st.cash+=sum;st.promos.push(code);save();toast("Бонус +$"+sum);openTab();
+  }else toast("Неверный код");
 }
-function closeModal(){document.getElementById("modal").classList.add("hide")}
-let lastT=performance.now();
-function loop(t){const dt=Math.min((t-lastT)/1000,0.05);lastT=t;update(dt);draw();requestAnimationFrame(loop)}
-
-function update(dt){
-  if(pl.inCar){
-    let c=pl.inCar;
-    if(joy.active){
-      let targetA=Math.atan2(joy.dy,joy.dx),diff=Math.atan2(Math.sin(targetA-c.a),Math.cos(targetA-c.a));
-      c.a+=diff*4*dt;c.spd=Math.min(c.max,c.spd+280*dt);
-    }else c.spd=Math.max(0,c.spd-320*dt);
-    c.x=Math.max(50,Math.min(MAP-50,c.x+Math.cos(c.a)*c.spd*dt));
-    c.y=Math.max(50,Math.min(MAP-50,c.y+Math.sin(c.a)*c.spd*dt));
-    pl.x=c.x;pl.y=c.y;pl.a=c.a;
-  }else if(joy.active){
-    pl.a=Math.atan2(joy.dy,joy.dx);let spd=pl.hasBox?110:165;
-    pl.x=Math.max(30,Math.min(MAP-30,pl.x+Math.cos(pl.a)*spd*dt));
-    pl.y=Math.max(30,Math.min(MAP-30,pl.y+Math.sin(pl.a)*spd*dt));
+function openAdm(){
+  const mb=document.getElementById("m-body");
+  if(!adminOn){
+    mb.innerHTML=`<h3>АДМИН АВТОРИЗАЦИЯ</h3><input id="ap" type="password" placeholder="Пароль"><button style="background:#d50000" onclick="chkA()">ВОЙТИ</button><button onclick="clsM()">ОТМЕНА</button>`;
+    document.getElementById("modal").classList.remove("hide");return;
   }
-  for(let n of npcs){
-    n.t-=dt;if(n.t<=0){n.t=2+Math.random()*3;let a=Math.random()*6.28;n.dx=Math.cos(a)*45;n.dy=Math.sin(a)*45}
-    n.x=Math.max(40,Math.min(MAP-40,n.x+n.dx*dt));n.y=Math.max(40,Math.min(MAP-40,n.y+n.dy*dt));
-    if(pl.inCar&&pl.inCar.spd>120&&Math.hypot(pl.x-n.x,pl.y-n.y)<32){n.x=200+Math.random()*2000;st.stars=Math.min(5,st.stars+1);save();toast("ДТП! Розыск +1 звезда")}
-  }
-  if(st.stars>0){
-    for(let cop of cops){
-      let a=Math.atan2(pl.y-cop.y,pl.x-cop.x);
-      cop.a=a;cop.x+=Math.cos(a)*(180+st.stars*25)*dt;cop.y+=Math.sin(a)*(180+st.stars*25)*dt;
-      if(Math.hypot(pl.x-cop.x,pl.y-cop.y)<45){
-        let fine=st.stars*150;st.cash=Math.max(0,st.cash-fine);st.stars=0;
-        if(pl.inCar){pl.inCar.spd=0;pl.inCar=null}
-        pl.x=650;pl.y=1640;save();toast(`АРЕСТ МВД! Штраф $${fine}`);
-      }
-    }
-  }
-  if(pl.job==="courier"&&pl.target&&Math.hypot(pl.x-pl.target.x,pl.y-pl.target.y)<70){
-    st.cash+=220;addExp(35);save();pl.target=null;pl.job=null;toast("Заказ доставлен! +$220");
-  }
-  nearZone=null;
-  for(let z of ZONES){if(pl.x>z.x&&pl.x<z.x+z.w&&pl.y>z.y&&pl.y<z.y+z.h){nearZone=z;break}}
-  const ba=document.getElementById("btn-act");
-  if(nearZone){ba.classList.remove("hide");ba.innerText=nearZone.id==="dealer"?"МАГАЗИН":nearZone.id==="police"?"СНЯТЬ РОЗЫСК":"РАБОТАТЬ"}
-  else ba.classList.add("hide");
-
-  document.getElementById("p-name").innerText=`Игрок [LVL ${st.lvl}]`;
-  document.getElementById("p-cash").innerText=`$${st.cash}`;
-  document.getElementById("p-job").innerText=pl.job==="loader"?"Грузчик":pl.job==="courier"?"Авто-курьер":"Гражданин";
-  document.getElementById("p-stars").innerText="★".repeat(st.stars)+"☆".repeat(5-st.stars);
-  document.getElementById("p-zone").innerText=nearZone?nearZone.name:"Улицы города";
-  document.getElementById("p-speed").innerText=pl.inCar?`${Math.floor(pl.inCar.spd/2)} км/ч`:"Пешком";
-}
-
-function draw(){
-  ctx.fillStyle="#1b261d";ctx.fillRect(0,0,W,H);
-  ctx.save();ctx.translate(W/2-pl.x,H/2-pl.y);
-  ctx.fillStyle="#2c3036";
-  for(let g=400;g<=2000;g+=800){ctx.fillRect(0,g-70,MAP,140);ctx.fillRect(g-70,0,140,MAP)}
-  ctx.strokeStyle="rgba(255,255,255,0.35)";ctx.lineWidth=4;ctx.setLineDash([25,25]);
-  for(let g=400;g<=2000;g+=800){ctx.beginPath();ctx.moveTo(0,g);ctx.lineTo(MAP,g);ctx.stroke();ctx.beginPath();ctx.moveTo(g,0);ctx.lineTo(g,MAP);ctx.stroke()}
-  ctx.setLineDash([]);
-  for(let z of ZONES){
-    ctx.fillStyle=z.col+"33";ctx.fillRect(z.x,z.y,z.w,z.h);ctx.strokeStyle=z.col;ctx.lineWidth=3;ctx.strokeRect(z.x,z.y,z.w,z.h);
-    ctx.fillStyle="#fff";ctx.font="bold 14px sans-serif";ctx.textAlign="center";ctx.fillText(z.name,z.x+z.w/2,z.y+z.h/2);
-  }
-  if(pl.target){ctx.fillStyle="rgba(255,235,59,0.4)";ctx.beginPath();ctx.arc(pl.target.x,pl.target.y,45,0,7);ctx.fill();ctx.strokeStyle="#ffeb3b";ctx.lineWidth=3;ctx.stroke()}
-  for(let n of npcs){ctx.fillStyle=n.col;ctx.beginPath();ctx.arc(n.x,n.y,13,0,7);ctx.fill()}
-  for(let c of cars){
-    ctx.save();ctx.translate(c.x,c.y);ctx.rotate(c.a);
-    ctx.fillStyle="rgba(255,255,200,0.18)";ctx.beginPath();ctx.moveTo(25,-12);ctx.lineTo(130,-45);ctx.lineTo(130,45);ctx.lineTo(25,12);ctx.fill();
-    ctx.fillStyle=c.col;ctx.fillRect(-30,-17,60,34);ctx.fillStyle="#101820";ctx.fillRect(4,-13,14,26);ctx.restore();
-  }
-  if(st.stars>0){
-    let blink=Math.floor(Date.now()/150)%2===0;
-    for(let cop of cops){
-      ctx.save();ctx.translate(cop.x,cop.y);ctx.rotate(cop.a);
-      ctx.fillStyle="#fff";ctx.fillRect(-30,-17,60,34);ctx.fillStyle="#1565c0";ctx.fillRect(-10,-17,20,34);
-      ctx.fillStyle=blink?"#ff1744":"#2979ff";ctx.fillRect(-4,-10,8,20);ctx.restore();
-    }
-  }
-  if(!pl.inCar){
-    ctx.save();ctx.translate(pl.x,pl.y);ctx.rotate(pl.a);
-    ctx.fillStyle="#00e5ff";ctx.beginPath();ctx.arc(0,0,14,0,7);ctx.fill();
-    if(pl.hasBox){ctx.fillStyle="#d84315";ctx.fillRect(8,-10,16,20)}
-    ctx.restore();
-  }
-  ctx.restore();
-  const ms=110,mx=W-ms-12,my=85;
-  ctx.fillStyle="rgba(0,0,0,0.75)";ctx.fillRect(mx,my,ms,ms);ctx.strokeStyle="#546e7a";ctx.lineWidth=2;ctx.strokeRect(mx,my,ms,ms);
-  for(let z of ZONES){ctx.fillStyle=z.col;ctx.fillRect(mx+z.x/MAP*ms,my+z.y/MAP*ms,6,6)}
-  if(pl.target){ctx.fillStyle="#ffeb3b";ctx.fillRect(mx+pl.target.x/MAP*ms-3,my+pl.target.y/MAP*ms-3,7,7)}
-  ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(mx+pl.x/MAP*ms,my+pl.y/MAP*ms,3.5,0,7);ctx.fill();
-}
-requestAnimationFrame(loop);
-</script>
-
-
-<script>
-let adminAuth = false;
-let godMode = false;
-if (!st.customPromos) st.customPromos = {};
-
-function openAdmin() {
-  const mb = document.getElementById("modal-body");
-  if (!adminAuth) {
-    mb.innerHTML = `<h3>ВХОД В АДМИН-ПАНЕЛЬ</h3>
-      <input id="adm-pass" type="password" placeholder="Введите админ-пароль (7777)">
-      <button style="background:#d50000" onclick="checkAdmin()">ВОЙТИ</button>
-      <button style="background:#455a64" onclick="closeModal()">ОТМЕНА</button>`;
-    document.getElementById("modal").classList.remove("hide");
-    return;
-  }
-  mb.innerHTML = `<h3>АДМИН-ПАНЕЛЬ [LVL 5]</h3>
-    <div class="row" style="width:100%">
-      <button class="btn-act" style="flex:1" onclick="admCash(10000)">+$10 000</button>
-      <button class="btn-act" style="flex:1" onclick="admCash(100000)">+$100 000</button>
-    </div>
-    <div class="row" style="width:100%">
-      <button style="flex:1" onclick="admLvl()">+1 Уровень</button>
-      <button style="flex:1;background:#00838f" onclick="admClear()">Снять розыск</button>
-    </div>
-    <button style="background:${godMode ? '#2e7d32' : '#455a64'}" onclick="toggleGod()">
-      Режим Бога / Анти-МВД: ${godMode ? 'ВКЛ' : 'ВЫКЛ'}
-    </button>
-    <b>Телепорт:</b>
-    <div class="row" style="width:100%">
-      <button style="flex:1;padding:10px" onclick="admTp(640,740)">Стройка</button>
-      <button style="flex:1;padding:10px" onclick="admTp(1650,740)">Автосалон</button>
-    </div>
-    <div class="row" style="width:100%">
-      <button style="flex:1;padding:10px" onclick="admTp(650,1640)">МВД</button>
-      <button style="flex:1;padding:10px" onclick="admTp(1650,1640)">Таксопарк</button>
-    </div>
-    <b>Спавн авто рядом:</b>
-    <div class="row" style="width:100%">
-      <button style="flex:1;padding:10px;background:#e65100" onclick="admSpawn(1)">BMW M5</button>
-      <button style="flex:1;padding:10px;background:#e65100" onclick="admSpawn(2)">Гелик</button>
-      <button style="flex:1;padding:10px;background:#e65100" onclick="admSpawn(3)">Lambo</button>
-    </div>
-    <b>Создать промокод:</b>
-    <input id="new-p-code" placeholder="Код (например: BONUS)">
-    <input id="new-p-sum" type="number" placeholder="Сумма (например: 5000)">
-    <button class="btn-act" onclick="admCreatePromo()">СОЗДАТЬ ПРОМОКОД</button>
-    <button style="background:#c62828" onclick="closeModal()">ЗАКРЫТЬ</button>`;
+  mb.innerHTML=`<h3>АДМИН-ПАНЕЛЬ 3D</h3>
+  <div class="row"><button style="flex:1;background:#2e7d32" onclick="st.cash+=50000;save();toast('+$50000')">+$50 000</button><button style="flex:1" onclick="st.lvl++;save();toast('+1 LVL')">+1 Уровень</button></div>
+  <div class="row"><button style="flex:1;background:#ef6c00" onclick="buyC(1)">BMW M5</button><button style="flex:1;background:#ef6c00" onclick="buyC(2)">Гелик</button><button style="flex:1;background:#ef6c00" onclick="buyC(3)">Ferrari</button></div>
+  <input id="nc" placeholder="Новый промокод"><input id="ns" type="number" placeholder="Сумма"><button style="background:#2e7d32" onclick="st.cp[document.getElementById('nc').value.toUpperCase()]=+document.getElementById('ns').value;save();toast('Промокод создан')">СОЗДАТЬ ПРОМОКОД</button>
+  <button style="background:#c62828" onclick="clsM()">ЗАКРЫТЬ</button>`;
   document.getElementById("modal").classList.remove("hide");
 }
-function checkAdmin() {
-  if (document.getElementById("adm-pass").value === "7777") {
-    adminAuth = true;
-    toast("Вы авторизовались как Главный Администратор!");
-    openAdmin();
-  } else {
-    toast("Неверный админ-пароль!");
-  }
+function chkA(){if(document.getElementById("ap").value==="7777"){adminOn=true;document.getElementById("b-adm").classList.remove("hide");openAdm()}else toast("Неверный пароль")}
+function clsM(){document.getElementById("modal").classList.add("hide")}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const dt=clock.getDelta();
+  if(mixer)mixer.update(dt);
+  let targetObj=inCar?inCar.mesh:player;
+  if(inCar){
+    if(joy.a){
+      inCar.spd=THREE.MathUtils.lerp(inCar.spd,-joy.y*inCar.max,0.06);
+      inCar.mesh.rotation.y-=joy.x*0.045*(inCar.spd>=0?1:-1);
+    }else inCar.spd*=0.94;
+    inCar.mesh.position.x+=Math.sin(inCar.mesh.rotation.y)*inCar.spd;
+    inCar.mesh.position.z+=Math.cos(inCar.mesh.rotation.y)*inCar.spd;
+    inCar.wheels.forEach(w=>w.rotation.x+=inCar.spd*0.6);
+    player.position.copy(inCar.mesh.position);
+    camYaw=THREE.MathUtils.lerp(camYaw,inCar.mesh.rotation.y,0.08);
+  }else if(joy.a){
+    const moveAng=camYaw+Math.atan2(-joy.x,-joy.y);
+    player.rotation.y=moveAng;
+    player.position.x+=Math.sin(moveAng)*0.24;
+    player.position.z+=Math.cos(moveAng)*0.24;
+    setAnim("Run");
+  }else setAnim("Idle");
+
+  const dist=inCar?11.5:6.5,height=inCar?4.2:3.2;
+  cam.position.x=targetObj.position.x-Math.sin(camYaw)*dist;
+  cam.position.z=targetObj.position.z-Math.cos(camYaw)*dist;
+  cam.position.y=height;
+  cam.lookAt(targetObj.position.x,1.6,targetObj.position.z);
+
+  nearZ=null;
+  for(let z of ZONES){if(Math.hypot(targetObj.position.x-z.x,targetObj.position.z-z.z)<5.5){nearZ=z;break}}
+  const ba=document.getElementById("b-act");
+  if(nearZ){ba.classList.remove("hide");ba.innerText=nearZ.n}else ba.classList.add("hide");
+
+  document.getElementById("h-lvl").innerText=`Гражданин [LVL ${st.lvl}]`;
+  document.getElementById("h-cash").innerText=`$${st.cash}`;
+  document.getElementById("h-zone").innerText=nearZ?nearZ.n:"Улицы 3D Города";
+  document.getElementById("h-spd").innerText=inCar?`${Math.abs(Math.round(inCar.spd*160))} км/ч`:"Пешком";
+  ren.render(scene,cam);
 }
-
-function admCash(amount) {
-  st.cash += amount;
-  save();
-  toast(`Админ: выдано +$${amount}`);
-}
-
-function admLvl() {
-  st.lvl++;
-  save();
-  toast(`Админ: установлен ${st.lvl} уровень`);
-}
-
-function admClear() {
-  st.stars = 0;
-  save();
-  toast("Админ: розыск полностью очищен");
-}
-
-function toggleGod() {
-  godMode = !godMode;
-  if (godMode) st.stars = 0;
-  openAdmin();
-}
-
-function admTp(x, y) {
-  pl.x = x;
-  pl.y = y;
-  if (pl.inCar) { pl.inCar.x = x; pl.inCar.y = y; pl.inCar.spd = 0; }
-  closeModal();
-  toast("Админ: телепортация выполнена");
-}
-
-function admSpawn(id) {
-  const c = CARS_DB[id];
-  cars.push({ x: pl.x + 70, y: pl.y, a: 0, spd: 0, max: c.spd, col: c.col, name: "[ADM] " + c.name, owner: true });
-  closeModal();
-  toast(`Админ: заспавнен ${c.name}`);
-}
-
-function admCreatePromo() {
-  const code = document.getElementById("new-p-code").value.trim().toUpperCase();
-  const sum = parseInt(document.getElementById("new-p-sum").value);
-  if (!code || !sum || sum <= 0) { toast("Укажите код и сумму!"); return; }
-  st.customPromos[code] = sum;
-  save();
-  toast(`Промокод ${code} на $${sum} создан!`);
-}
-
-// Поддержка кастомных промокодов в планшете и защита GodMode
-const origUsePromo = usePromo;
-usePromo = function() {
-  const code = document.getElementById("promo-in").value.trim().toUpperCase();
-  if (st.promos.includes(code)) { toast("Уже использован!"); return; }
-  if (st.customPromos && st.customPromos[code]) {
-    st.cash += st.customPromos[code];
-    st.promos.push(code);
-    save();
-    toast(`Промокод ${code} активирован! +$${st.customPromos[code]}`);
-    openTablet();
-    return;
-  }
-  origUsePromo();
-};
-
-const origUpdate = update;
-update = function(dt) {
-  if (godMode) st.stars = 0;
-  origUpdate(dt);
-};
+animate();
 </script>
-<script>
-let adminAuth = false;
-let godMode = false;
-if (!st.customPromos) st.customPromos = {};
-
-function openAdmin() {
-  const mb = document.getElementById("modal-body");
-  if (!adminAuth) {
-    mb.innerHTML = `<h3>АВТОРИЗАЦИЯ АДМИНИСТРАТОРА</h3>
-      <input id="adm-pass" type="password" placeholder="Введите админ-пароль">
-      <button style="background:#d50000" onclick="checkAdmin()">ВОЙТИ</button>
-      <button style="background:#455a64" onclick="closeModal()">ОТМЕНА</button>`;
-    document.getElementById("modal").classList.remove("hide");
-    return;
-  }
-  mb.innerHTML = `<h3>АДМИН-ПАНЕЛЬ [LVL 5]</h3>
-    <div class="row" style="width:100%">
-      <button class="btn-act" style="flex:1" onclick="admCash(10000)">+$10 000</button>
-      <button class="btn-act" style="flex:1" onclick="admCash(100000)">+$100 000</button>
-    </div>
-    <div class="row" style="width:100%">
-      <button style="flex:1" onclick="admLvl()">+1 Уровень</button>
-      <button style="flex:1;background:#00838f" onclick="admClear()">Снять розыск</button>
-    </div>
-    <button style="background:${godMode ? '#2e7d32' : '#455a64'}" onclick="toggleGod()">
-      Режим Бога / Анти-МВД: ${godMode ? 'ВКЛ' : 'ВЫКЛ'}
-    </button>
-    <b>Телепорт:</b>
-    <div class="row" style="width:100%">
-      <button style="flex:1;padding:10px" onclick="admTp(640,740)">Стройка</button>
-      <button style="flex:1;padding:10px" onclick="admTp(1650,740)">Автосалон</button>
-    </div>
-    <div class="row" style="width:100%">
-      <button style="flex:1;padding:10px" onclick="admTp(650,1640)">МВД</button>
-      <button style="flex:1;padding:10px" onclick="admTp(1650,1640)">Таксопарк</button>
-    </div>
-    <b>Спавн авто рядом:</b>
-    <div class="row" style="width:100%">
-      <button style="flex:1;padding:10px;background:#e65100" onclick="admSpawn(1)">BMW M5</button>
-      <button style="flex:1;padding:10px;background:#e65100" onclick="admSpawn(2)">Гелик</button>
-      <button style="flex:1;padding:10px;background:#e65100" onclick="admSpawn(3)">Lambo</button>
-    </div>
-    <b>Создать промокод для игроков:</b>
-    <input id="new-p-code" placeholder="Код (например: BONUS)">
-    <input id="new-p-sum" type="number" placeholder="Сумма (например: 5000)">
-    <button class="btn-act" onclick="admCreatePromo()">СОЗДАТЬ ПРОМОКОД</button>
-    <button style="background:#c62828" onclick="closeModal()">ЗАКРЫТЬ</button>`;
-  document.getElementById("modal").classList.remove("hide");
-}
-function checkAdmin() {
-  if (document.getElementById("adm-pass").value === "7777") {
-    adminAuth = true;
-    document.getElementById("btn-adm").classList.remove("hide");
-    toast("Вы вошли как Главный Администратор!");
-    openAdmin();
-  } else {
-    toast("Неверный пароль!");
-  }
-}
-
-function admCash(amount) { st.cash += amount; save(); toast(`Выдано +$${amount}`); }
-function admLvl() { st.lvl++; save(); toast(`Установлен ${st.lvl} уровень`); }
-function admClear() { st.stars = 0; save(); toast("Розыск снят"); }
-function toggleGod() { godMode = !godMode; if (godMode) st.stars = 0; openAdmin(); }
-
-function admTp(x, y) {
-  pl.x = x; pl.y = y;
-  if (pl.inCar) { pl.inCar.x = x; pl.inCar.y = y; pl.inCar.spd = 0; }
-  closeModal(); toast("Телепортация выполнена");
-}
-
-function admSpawn(id) {
-  const c = CARS_DB[id];
-  cars.push({ x: pl.x + 70, y: pl.y, a: 0, spd: 0, max: c.spd, col: c.col, name: "[ADM] " + c.name, owner: true });
-  closeModal(); toast(`Заспавнен ${c.name}`);
-}
-
-function admCreatePromo() {
-  const code = document.getElementById("new-p-code").value.trim().toUpperCase();
-  const sum = parseInt(document.getElementById("new-p-sum").value);
-  if (!code || !sum || sum <= 0) { toast("Укажите код и сумму!"); return; }
-  st.customPromos[code] = sum; save(); toast(`Промокод ${code} на $${sum} создан!`);
-}
-
-const origUsePromo = usePromo;
-usePromo = function() {
-  const raw = document.getElementById("promo-in").value.trim();
-  if (raw.toLowerCase() === "/alogin") { openAdmin(); return; }
-  const code = raw.toUpperCase();
-  if (st.promos.includes(code)) { toast("Уже использован!"); return; }
-  if (st.customPromos && st.customPromos[code]) {
-    st.cash += st.customPromos[code]; st.promos.push(code); save();
-    toast(`Промокод ${code} активирован! +$${st.customPromos[code]}`); openTablet(); return;
-  }
-  origUsePromo();
-};
-
-const origUpdate = update;
-update = function(dt) {
-  if (godMode) st.stars = 0;
-  origUpdate(dt);
-};
-</script>
-
 </body>
 </html>

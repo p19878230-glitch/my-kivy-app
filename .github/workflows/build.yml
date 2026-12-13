@@ -19,15 +19,17 @@ jobs:
       - name: Build APK
         run: |
           rm -rf www android package.json package-lock.json node_modules
-          mkdir -p www && cp index.html www/
+          mkdir -p www
+          cp index.html www/
+          cp -r models www/
           npm init -y
           npm install @capacitor/core @capacitor/cli @capacitor/android
-          npx cap init "Crime City RP" "org.crimecity.rp" --web-dir www
+          npx cap init "Russia RP 3D" "org.russiarp.game" --web-dir www
           npx cap add android
           npx cap sync android
           cd android && ./gradlew assembleDebug
       - name: Upload APK
         uses: actions/upload-artifact@v6
         with:
-          name: CrimeCityRP-APK
+          name: RussiaRP3D-APK
           path: android/app/build/outputs/apk/debug/*.apk
